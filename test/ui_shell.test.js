@@ -111,6 +111,25 @@ test('tabs.js registers a passthrough component without unmounting content', () 
 	assert.ok(!tabs.includes('v-if='), 'no panel is conditionally unmounted');
 });
 
+test('index.html keeps the webconfig-only rotational switch out of generated files', () => {
+	const toggle = html.match(/<toggle\s+name="HAS_ROTATIONAL_AXIS"[\s\S]*?>\s*<\/toggle>/);
+	assert.ok(toggle, 'HAS_ROTATIONAL_AXIS switch exists');
+	assert.ok(!toggle[0].includes('configfile'), 'HAS_ROTATIONAL_AXIS lives in the JSON config only, never in generated files');
+
+	const axes = html.match(/<check[^>]*:name="'AXIS_'\+axis\+'_IS_ROTATIONAL'"[^>]*>/);
+	assert.ok(axes, 'per axis rotational checkboxes are data driven');
+	assert.ok(axes[0].includes('configfile="hal"'), 'AXIS_<AXIS>_IS_ROTATIONAL is written to the HAL overrides');
+
+	for (const macro of ['DISABLE_ROTATIONAL_AXIS_OFFSET_AFTER_HOMING', 'DISABLE_ROTATIONAL_AXIS_LIMITS_AFTER_HOMING']) {
+		const field = html.match(new RegExp(`<toggle[^>]*name="${macro}"[^>]*>`));
+		assert.ok(field, `${macro} toggle is declared`);
+		assert.ok(field[0].includes('configfile="hal"'), `${macro} is written to the HAL overrides`);
+	}
+
+	assert.ok(html.includes('app_options.ROTATIONAL_AXES'), 'rotational axes are data driven');
+	assert.ok(html.includes('app_state.VERSION>11703'), 'rotational options are gated to firmware newer than v1.17.3');
+});
+
 test('ui_foundation.js is loadable in Node and exposes the expected API', () => {
 	const ui = require(path.join(ROOT, 'ui_foundation.js'));
 	assert.equal(typeof ui.initUiFoundation, 'function');

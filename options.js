@@ -600,6 +600,14 @@ window.app_vars = {
 			{ pin: 'LIMIT_B', axis: '5,6' },
 			{ pin: 'LIMIT_C', axis: '6' },
 		],
+		ROTATIONAL_AXES: [
+			{ axis: 'X', axisnum: 0 },
+			{ axis: 'Y', axisnum: 1 },
+			{ axis: 'Z', axisnum: 2 },
+			{ axis: 'A', axisnum: 3 },
+			{ axis: 'B', axisnum: 4 },
+			{ axis: 'C', axisnum: 5 }
+		],
 		TOOLS: [
 			{ tool: 'TOOL1', toolcount: 1 },
 			{ tool: 'TOOL2', toolcount: 2 },

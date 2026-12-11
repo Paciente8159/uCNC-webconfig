@@ -181,6 +181,12 @@ drives PIO generation (deps, lib_deps, build_flags) but is not auto-validated at
 - **Field values are always written as explicit `#define` lines:** bools emit `true`/`false`
   explicitly (fixed in `e66dd1c`); nullable false values are skipped only by `generate_user_config`
   when `is_empty` sees `false + nullable`.
+- **Never give an `#ifdef`-style macro `vartype="bool"`:** firmware options tested with
+  `#ifdef NAME` (e.g. `DISABLE_ALL_LIMITS`, `LIMIT_X_PULLUP_ENABLE`, `AXIS_X_IS_ROTATIONAL`) must be
+  declared as bare `<toggle>`/`<check>` without `vartype`. That registers `type: ''`, so a checked box
+  emits a bare `#define NAME` and an unchecked one emits nothing (only the generated `*_reset.h`
+  carries `#undef NAME`). A `bool` field would emit `#define NAME false`, which still satisfies
+  `#ifdef` and silently enables the feature.
 - **Type conversion quirks:** `typeConverter` (controls.js) treats empty string/`{}` as truthy for
   `bool`; `coerceForField` (ucnc_defaults.js) has its own stricter conversion used for defaults.
   `app_state` values written by components go through `typeConverter`; defaults go through

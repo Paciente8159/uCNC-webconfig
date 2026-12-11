@@ -683,6 +683,27 @@
 										<check :name="pin+'_PULLUP_ENABLE'" :label="'Enable '+pin+' internal weak pullup'" configfile="hal">
 										</check>
 									</template> </repeater>
+								<toggle name="HAS_ROTATIONAL_AXIS" label="Has rotational axis" if="app_state.VERSION>11703"
+									tooltip="Reveals the rotational axis settings. This option is only stored in the webconfig configuration and is not written to the firmware files.">
+								</toggle>
+								<controlgroup label="Rotational axis"
+									if="app_state.VERSION>11703 && app_state.HAS_ROTATIONAL_AXIS">
+									<repeater label="" :opts="app_options.ROTATIONAL_AXES" keyname="axis" valname="axis"
+										filter="item.axisnum&lt;app_state.AXIS_COUNT"> <template #default="{ value: axis }">
+											<check :name="'AXIS_'+axis+'_IS_ROTATIONAL'" :label="'Axis '+axis+' is rotational'"
+												configfile="hal"
+												tooltip="Configures this axis to work as a rotational axis. Rotational axis limits are ignored when homing other axis, preventing false limit alarms. Beware that incorrect wiring can lead to a machine crash.">
+											</check>
+										</template> </repeater>
+									<toggle name="DISABLE_ROTATIONAL_AXIS_OFFSET_AFTER_HOMING"
+										label="Disable rotational axis homing offset" configfile="hal"
+										tooltip="Disables the homing offset that moves a rotational axis away from its true 0 after homing.">
+									</toggle>
+									<toggle name="DISABLE_ROTATIONAL_AXIS_LIMITS_AFTER_HOMING"
+										label="Disable rotational axis limits after homing" configfile="hal"
+										tooltip="Disables the limits of the rotational axis after homing, allowing it to rotate freely.">
+									</toggle>
+								</controlgroup>
 							</accordion-card> <accordion-card id="hal-config-probe-pin" accordionid="hal-config-accordion"
 								label="Probe">
 								<toggle name="DISABLE_PROBE" label="Disable probe pin" configfile="hal"
